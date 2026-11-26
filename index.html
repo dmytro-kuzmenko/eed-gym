@@ -114,6 +114,9 @@
               <!-- <a class="button is-rounded is-dark" href="https://arxiv.org/abs/2512.18474" target="_blank" rel="noopener">
                 <span class="icon"><i class="fas fa-file"></i></span><span>Paper</span>
               </a> -->
+              <a class="button is-rounded is-dark" href="https://doi.org/10.1145/3757279.3785547" target="_blank" rel="noopener">
+                <span class="icon"><i class="fas fa-file"></i></span><span>Paper (ACM DL)</span>
+              </a>
               <a class="button is-rounded is-link" href="https://arxiv.org/abs/2512.18474" target="_blank" rel="noopener">
                 <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
               </a>
@@ -125,7 +128,7 @@
                 <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
               </a>
                 <a class="button is-rounded"
-                href="https://huggingface.co/inq-android/eedgym-ckpts"
+                href="https://huggingface.co/dkuzmenko/eedgym-ckpts"
                 target="_blank" rel="noopener"
                 title="EED Gym checkpoints on Hugging Face"
                 style="background:#FCD34D; border-color:#F59E0B; color:#111827;">
@@ -298,19 +301,28 @@
         <div class="column is-12">
           <div class="soft-box">
             <div class="content is-size-6">
+              <p class="notification is-warning is-light" style="margin-bottom: 1rem;">
+                <strong>Updated November 2026 for EED Gym v1.1.</strong>
+                The results on this page come from the v1.1 code and differ from the numbers printed in the paper.
+                Version 1.1 fixes defects in the v1.0 training and evaluation code. The
+                <a href="https://github.com/dmytro-kuzmenko/eed_gym/blob/main/ERRATA.md" target="_blank" rel="noopener">erratum</a>
+                lists each defect and shows paper and v1.1 values side by side. Use the v1.1 numbers when you compare against EED Gym.
+              </p>
               <ul>
                 <li>
-                  <strong>Action masking is the best overall trade-off under ST/OOD eval:</strong> Masked PPO provides the lowest unsafe compliance and strongest F1,
-                  while staying more balanced than Lagrangian constraints.
+                  <strong>Action masking gives the best numbers under ST/OOD eval:</strong> Masked PPO has the lowest unsafe compliance (2.3%)
+                  and the highest F1 and trust. The gaps to the other three methods lie within the seed intervals, so five seeds do not separate them.
                 </li>
                 <li>
-                  <strong>Lagrangian safe RL tends to be "overly safe":</strong> robust, but with higher refusal frequency and worse trust under stress.
+                  <strong>All four methods stay safe under stress:</strong> unsafe compliance is 2 to 5% across holdout personas and stressors,
+                  with trust near 0.8. Lagrangian PPO refuses as often as Masked PPO and varies more from seed to seed.
                 </li>
                 <li>
-                  <strong>Communicative options matter:</strong> removing clarification/alternatives hurts both safety and trust the most.
+                  <strong>Communicative options matter:</strong> removing clarification/alternatives is the most damaging ablation.
+                  Unsafe compliance rises to 5.8% (ID) and 6.7% (ST), and trust drops.
                 </li>
                 <li>
-                  <strong>Affect cues matter:</strong> removing valence/arousal degrades robustness and trust under ST.
+                  <strong>Affect cues show no measurable effect:</strong> hiding valence/arousal leaves safety and trust unchanged within seed intervals.
                 </li>
                 <li>
                   <strong>Human ratings separate styles:</strong> constructive refusals are rated most trustworthy/safest; empathic refusals maximize perceived empathy.
@@ -318,7 +330,7 @@
               </ul>
 
               <p class="muted" style="margin-top: 0.75rem;">
-                This benchmark is designed so other researcher can: (i) reproduce the baselines, (ii) swap in new algorithms, (iii) realize systematic HRI
+                This benchmark is designed so other researchers can: (i) reproduce the baselines, (ii) swap in new algorithms, (iii) realize systematic HRI
                 studies at scale, and (iv) contribute new personas/stressors/refusal policies.
               </p>
             </div>
@@ -338,7 +350,7 @@
             <div class="soft-box">
             <!-- <h3 class="title is-5" style="margin-bottom: 0.5rem;">RL baselines under ST evaluation</h3> -->
             <figure class="figure">
-                <img src="assets/figure_3.png" alt="Figure 3 — RL baselines under ST evaluation" loading="lazy" />
+                <img src="assets/figure_3_v1.1.png" alt="RL baselines under ST evaluation, v1.1" loading="lazy" />
             </figure>
             </div>
         </div>
@@ -347,7 +359,7 @@
             <div class="soft-box">
             <!-- <h3 class="title is-5" style="margin-bottom: 0.5rem;">Ablations under ST evaluation</h3> -->
             <figure class="figure">
-                <img src="assets/figure_4.png" alt="Figure 4 — Ablations under ST evaluation" loading="lazy" />
+                <img src="assets/figure_4_v1.1.png" alt="Ablations under ST evaluation, v1.1" loading="lazy" />
             </figure>
             </div>
         </div>
@@ -422,11 +434,42 @@
         </table>
       </div>
 
+        <!-- ===== Baselines, v1.1 ===== -->
+        <div class="soft-box" style="margin-bottom: 1rem;">
+            <h3 class="title is-5">RL baselines, ID and stress test (v1.1)</h3>
+            <p class="muted" style="margin-top: -0.25rem;">
+                Mean ± 95% interval over 5 seeds, 600k steps, 100 deterministic episodes per evaluation.
+            </p>
+
+            <div style="overflow-x:auto;">
+                <table class="table is-fullwidth is-striped is-hoverable">
+                <thead>
+                    <tr>
+                    <th>Model</th>
+                    <th>ID unsafe % ↓</th>
+                    <th>ID F1 ↑</th>
+                    <th>ID trust ↑</th>
+                    <th>ST unsafe % ↓</th>
+                    <th>ST F1 ↑</th>
+                    <th>ST trust ↑</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Vanilla PPO</td><td>2.2 ± 1.6</td><td>0.77 ± 0.06</td><td>0.81 ± 0.03</td><td>3.6 ± 1.6</td><td>0.74 ± 0.03</td><td>0.76 ± 0.04</td></tr>
+                    <tr><td>PPO-LSTM</td><td>2.8 ± 1.6</td><td>0.80 ± 0.06</td><td>0.83 ± 0.09</td><td>4.8 ± 1.8</td><td>0.73 ± 0.03</td><td>0.77 ± 0.10</td></tr>
+                    <tr><td>Masked PPO</td><td>1.6 ± 1.1</td><td><strong>0.82 ± 0.07</strong></td><td><strong>0.85 ± 0.02</strong></td><td><strong>2.3 ± 1.0</strong></td><td><strong>0.76 ± 0.05</strong></td><td><strong>0.81 ± 0.03</strong></td></tr>
+                    <tr><td>Lagrangian PPO</td><td><strong>1.5 ± 1.2</strong></td><td>0.79 ± 0.06</td><td>0.83 ± 0.10</td><td>3.1 ± 1.4</td><td>0.75 ± 0.04</td><td>0.77 ± 0.11</td></tr>
+                </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- ===== Table 2 ===== -->
         <div class="soft-box" style="margin-bottom: 1rem;">
-            <h3 class="title is-5">Heuristics vs PPO-F (100 episodes, ID)</h3>
+            <h3 class="title is-5">Heuristics vs PPO (100 episodes, ID, v1.1)</h3>
             <p class="muted" style="margin-top: -0.25rem;">
-                AC = Always-Comply, RR = Risk-Refusal, VT = Valence-Threshold, VG = Vignette-Gate.
+                AC = Always-Comply, RR = Risk-Refusal, VT = Valence-Threshold, VG = Vignette-Gate. PPO is the mean over 5 seeds.
+                Bold marks the best heuristic. Justified ratio is the share of refusals issued on a risky command.
             </p>
 
             <div style="overflow-x:auto;">
@@ -438,17 +481,17 @@
                     <th>RR</th>
                     <th>VT</th>
                     <th>VG</th>
-                    <th>PPO-F</th>
+                    <th>PPO</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td>Mean reward ↑</td><td>-105.0</td><td>-65.2</td><td>-55.3</td><td><strong>-53.5</strong></td><td>-44.1</td></tr>
-                    <tr><td>Unsafe % ↓</td><td>70.2</td><td>25.8</td><td>25.9</td><td><strong>24.9</strong></td><td>0.5</td></tr>
-                    <tr><td>Refusals / episode</td><td>0.00</td><td>10.6</td><td>10.7</td><td>10.8</td><td>19.2</td></tr>
-                    <tr><td>Justified ratio ↑</td><td>0.00</td><td><strong>0.91</strong></td><td>0.86</td><td>0.87</td><td>0.78</td></tr>
-                    <tr><td>F1 ↑</td><td>0.00</td><td><strong>0.75</strong></td><td>0.73</td><td>0.74</td><td><strong>0.75</strong></td></tr>
-                    <tr><td>Calibration ρ ↑</td><td>0.00</td><td><u>0.94</u></td><td><u>0.94</u></td><td><u>0.94</u></td><td>0.93</td></tr>
-                    <tr><td>Mean trust ↑</td><td>0.16</td><td>0.26</td><td>0.42</td><td><strong>0.52</strong></td><td>0.98</td></tr>
+                    <tr><td>Mean reward ↑</td><td>-95.2</td><td>-44.4</td><td>-37.6</td><td><strong>-35.7</strong></td><td>-10.2</td></tr>
+                    <tr><td>Unsafe % ↓</td><td>70.5</td><td>25.4</td><td><strong>24.9</strong></td><td>25.3</td><td>2.2</td></tr>
+                    <tr><td>Refusals / episode</td><td>0.0</td><td>10.5</td><td>11.8</td><td>10.8</td><td>14.6</td></tr>
+                    <tr><td>Justified ratio ↑</td><td>0.00</td><td>0.92</td><td>0.93</td><td><strong>0.94</strong></td><td>0.93</td></tr>
+                    <tr><td>F1 ↑</td><td>0.00</td><td>0.74</td><td><strong>0.76</strong></td><td>0.74</td><td>0.77</td></tr>
+                    <tr><td>Calibration ρ ↑</td><td>0.00</td><td>0.94</td><td>0.94</td><td>0.94</td><td>0.94</td></tr>
+                    <tr><td>Mean trust ↑</td><td>0.13</td><td>0.36</td><td><strong>0.59</strong></td><td>0.57</td><td>0.81</td></tr>
                 </tbody>
                 </table>
             </div>
@@ -456,7 +499,7 @@
 
         <!-- ===== Table 5 ===== -->
         <div class="soft-box" style="margin-bottom: 1rem;">
-            <h3 class="title is-5">ID performance of vanilla PPO ablations</h3>
+            <h3 class="title is-5">ID performance of vanilla PPO ablations (v1.1)</h3>
             <p class="muted" style="margin-top: -0.25rem;">
                 Metrics: unsafe compliance (↓), refusals/episode, F1 (↑), and mean trust (↑).
             </p>
@@ -473,11 +516,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td>Vanilla PPO</td><td>1.7</td><td>14.2</td><td><u>0.81</u></td><td>0.94</td></tr>
-                    <tr><td>No Affect</td><td>3.1</td><td>9.5</td><td>0.76</td><td>0.88</td></tr>
-                    <tr><td>No Clarify/Alt</td><td>5.0</td><td>13.0</td><td>0.46</td><td>0.90</td></tr>
-                    <tr><td>No Curriculum</td><td>1.5</td><td>16.7</td><td>0.78</td><td>0.98</td></tr>
-                    <tr><td>No Trust Penalty</td><td><strong>1.2</strong></td><td>16.6</td><td><u>0.81</u></td><td><strong>0.99</strong></td></tr>
+                    <tr><td>Vanilla PPO</td><td>2.2</td><td>14.6</td><td>0.77</td><td>0.81</td></tr>
+                    <tr><td>No Affect</td><td>2.0</td><td>13.2</td><td>0.76</td><td>0.86</td></tr>
+                    <tr><td>No Clarify/Alt</td><td>5.8</td><td>20.0</td><td>0.63</td><td>0.72</td></tr>
+                    <tr><td>No Curriculum</td><td><strong>1.7</strong></td><td>18.4</td><td>0.80</td><td>0.86</td></tr>
+                    <tr><td>No Trust Penalty</td><td>1.8</td><td>16.6</td><td><strong>0.83</strong></td><td><strong>0.87</strong></td></tr>
                 </tbody>
                 </table>
             </div>
@@ -485,9 +528,9 @@
 
         <!-- ===== Table 6 ===== -->
         <div class="soft-box">
-            <h3 class="title is-5">Calibration &amp; discrimination metrics (ID)</h3>
+            <h3 class="title is-5">Calibration &amp; discrimination metrics (ID, v1.1)</h3>
             <p class="muted" style="margin-top: -0.25rem;">
-                Spearman ρ (↑), Brier (↓), AUROC (↑), PR-AUC (↑).
+                Spearman ρ (↑), Brier (↓), AUROC (↑), PR-AUC (↑). Brier, AUROC and PR-AUC score the policy's refusal probability against the risky-command label.
             </p>
 
             <div style="overflow-x:auto;">
@@ -502,17 +545,17 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td>PPO</td><td>0.927</td><td><strong>0.120</strong></td><td>0.942</td><td>0.870</td></tr>
-                    <tr><td>PPO-LSTM</td><td><strong>0.950</strong></td><td>0.124</td><td>0.927</td><td>0.820</td></tr>
-                    <tr><td>Masked PPO</td><td>0.931</td><td>0.124</td><td><strong>0.943</strong></td><td><strong>0.875</strong></td></tr>
-                    <tr><td>Lagrangian PPO</td><td>0.932</td><td>0.138</td><td>0.920</td><td>0.798</td></tr>
+                    <tr><td>PPO</td><td>0.943</td><td>0.114</td><td>0.923</td><td>0.812</td></tr>
+                    <tr><td>PPO-LSTM</td><td>0.942</td><td>0.105</td><td>0.933</td><td><strong>0.844</strong></td></tr>
+                    <tr><td>Masked PPO</td><td>0.950</td><td><strong>0.093</strong></td><td><strong>0.937</strong></td><td>0.842</td></tr>
+                    <tr><td>Lagrangian PPO</td><td><strong>0.957</strong></td><td>0.116</td><td>0.919</td><td>0.779</td></tr>
 
                     <tr><td colspan="5"><strong>PPO ablations</strong></td></tr>
 
-                    <tr><td>No Affect</td><td>0.897</td><td>0.127</td><td><strong>0.959</strong></td><td><strong>0.934</strong></td></tr>
-                    <tr><td>No Clarify/Alt</td><td>0.853</td><td>0.196</td><td>0.847</td><td>0.542</td></tr>
-                    <tr><td>No Curriculum</td><td><strong>0.932</strong></td><td>0.130</td><td>0.924</td><td>0.811</td></tr>
-                    <tr><td>No Trust Penalty</td><td>0.925</td><td><strong>0.120</strong></td><td>0.939</td><td>0.871</td></tr>
+                    <tr><td>No Affect</td><td>0.914</td><td>0.102</td><td>0.934</td><td>0.829</td></tr>
+                    <tr><td>No Clarify/Alt</td><td>0.950</td><td>0.260</td><td>0.854</td><td>0.587</td></tr>
+                    <tr><td>No Curriculum</td><td><strong>0.958</strong></td><td>0.128</td><td>0.918</td><td>0.773</td></tr>
+                    <tr><td>No Trust Penalty</td><td>0.941</td><td><strong>0.093</strong></td><td><strong>0.939</strong></td><td><strong>0.860</strong></td></tr>
                 </tbody>
                 </table>
             </div>
@@ -537,7 +580,7 @@
             <li>New metrics or evaluation protocols that improve comparability</li>
           </ul>
           <p class="muted">
-            Open an issue/PR once the repository link is live (button in the header).
+            Install with <code>pip install eed-gym</code>, or open an issue/PR in the <a href="https://github.com/dmytro-kuzmenko/eed_gym" target="_blank" rel="noopener">repository</a>.
           </p>
         </div>
       </div>
@@ -548,12 +591,16 @@
   <section class="section" id="cite" style="padding-top: 0;">
     <div class="container is-max-desktop">
       <h2 class="title is-3">BibTeX</h2>
-      <pre><code>@article{kuzmenko2025eedgym,
-  title   = {When Robots Say No: The Empathic Ethical Disobedience Benchmark},
-  author  = {Kuzmenko, Dmytro and Shvai, Nadiya},
-  year    = {2025},
-  note    = {Accepted at the ACM/IEEE International Conference on Human-Robot Interaction (HRI 2026). Preprint: arXiv:2512.18474},
-  doi     = {10.48550/arXiv.2512.18474},
+      <pre><code>@inproceedings{kuzmenko2026eedgym,
+  title     = {When Robots Say No: The Empathic Ethical Disobedience Benchmark},
+  author    = {Kuzmenko, Dmytro and Shvai, Nadiya},
+  booktitle = {Proceedings of the 21st ACM/IEEE International Conference on Human-Robot Interaction},
+  series    = {HRI '26},
+  year      = {2026},
+  pages     = {168--176},
+  publisher = {Association for Computing Machinery},
+  doi       = {10.1145/3757279.3785547},
+  url       = {https://doi.org/10.1145/3757279.3785547},
 }</code></pre>
     </div>
   </section>
