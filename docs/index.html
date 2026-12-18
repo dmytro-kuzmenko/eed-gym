@@ -1,597 +1,383 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-  <title>EED Gym — Empathic Ethical Disobedience Benchmark (HRI 2026)</title>
-  <meta
-    name="description"
-    content="EED Gym: a benchmark for training and evaluating robots/agents that must refuse unsafe commands while preserving trust, with personas, stress tests, and reproducible baselines. Accepted to ACM/IEEE HRI 2026."
-  />
-
-  <!-- Social preview (optional but useful) -->
-  <meta property="og:title" content="EED Gym — Empathic Ethical Disobedience Benchmark" />
-  <meta property="og:description" content="Safe refusal + trust-aware interaction benchmark. Accepted to ACM/IEEE HRI 2026." />
-  <meta property="og:image" content="https://dmytro-kuzmenko.github.io/eed-gym/assets/eed_gym.png" />
-
-  <link rel="icon" href="assets/eed_gym.png" />
-
-  <!-- Fonts + CSS framework (CDN) -->
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" />
-
-  <!-- Math rendering for reward definition -->
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
-      svg: { fontCache: 'global' }
-    };
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-
-  <style>
-    :root { --soft-border: rgba(0,0,0,0.08); --card-bg: #f7f7f7; }
-    body { font-family: "Noto Sans", "Google Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    .publication-title { font-family: "Castoro", serif; }
-    .hero { border-bottom: 1px solid var(--soft-border); }
-    .soft-box { background: var(--card-bg); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--soft-border); }
-    .figure { border-radius: 12px; border: 1px solid var(--soft-border); overflow: hidden; background: white; }
-    .figure img { display: block; width: 100%; height: auto; }
-    .muted { color: rgba(0,0,0,0.65); }
-    .badge {
-      display: inline-flex; gap: 0.5rem; align-items: center;
-      padding: 0.35rem 0.7rem; border-radius: 999px;
-      border: 1px solid var(--soft-border); background: rgba(0,0,0,0.04);
-      font-size: 0.95rem;
-    }
-    .btnrow .button { margin: 0.2rem 0.25rem; }
-    .navlinks a { margin: 0 0.55rem; }
-    .pdf-embed {
-      width: 100%;
-      height: 560px;
-      border: 1px solid var(--soft-border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: white;
-    }
-    table.table thead th { background: rgba(0,0,0,0.03); }
-    code, pre { border-radius: 12px; }
-
-    .section { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-    .title { margin-bottom: 0.75rem; }
-    .title.is-3 { margin-bottom: 0.9rem; }
-
-    .math-wrap { overflow-x: auto; }
-    .math-wrap mjx-container { max-width: 100% !important; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EED Gym — Empathic Ethical Disobedience Benchmark (HRI 2026)</title>
+<meta
+  name="description"
+  content="EED Gym: a benchmark for training and evaluating robots/agents that must refuse unsafe commands while preserving trust, with personas, stress tests, and reproducible baselines. Accepted to ACM/IEEE HRI 2026."
+/>
+<meta property="og:title" content="EED Gym — Empathic Ethical Disobedience Benchmark" />
+<meta property="og:description" content="Safe refusal + trust-aware interaction benchmark. Accepted to ACM/IEEE HRI 2026." />
+<meta property="og:image" content="https://dmytro-kuzmenko.github.io/eed-gym/assets/eed_gym.png" />
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dmytro-kuzmenko.github.io/eed-gym/">
+<link rel="canonical" href="https://dmytro-kuzmenko.github.io/eed-gym/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14100E">
+<meta name="theme-color" content="#FAF6F0">
+<script>
+try {
+  const theme = localStorage.getItem("eed-gym-theme");
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+} catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/site.js"></script>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-
 <body>
-  <!-- ================= HERO ================= -->
-  <section class="hero">
-    <div class="hero-body">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
-          <div class="column has-text-centered">
-            <h1 class="title is-2 publication-title">
-              When Robots Say No:<br>The Empathic Ethical Disobedience Benchmark
-            </h1>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="#hero"><svg viewBox="0 0 32 32" aria-hidden="true">
+<path class="wire" d="M16 2 28 7v8q0 9-12 15Q4 24 4 15V7Z"/>
+<path class="wire" d="M10 15h12" style="stroke-width:3"/>
+<circle cx="16" cy="23" r="2.5" fill="var(--accent-ochre)"/></svg>EED Gym</a>
+<nav><a href="#overview">Overview</a>
+<a href="#benchmark">Benchmark</a>
+<a href="#reward">Reward</a>
+<a href="#results">Results</a>
+<a href="#code">Code</a>
+<a href="#cite">Cite</a></nav>
+<button hidden id="theme" aria-label="Dark mode" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button>
+</div></header>
+<main class="wrap" id="main">
+<section id="hero">
+<div class="intro">
+<div>
+<span class="venue">ACM/IEEE HRI · 2026</span>
+<h1><span>EED Gym</span> <span>When Robots Say No: The Empathic Ethical Disobedience Benchmark</span></h1>
+<p>How can a robot refuse an unsafe request and keep the user’s trust? EED Gym tests how the choice of words and actions affects both outcomes.</p>
+<div class="authors"><a href="https://dmytro-kuzmenko.github.io/" target="_blank" rel="noopener noreferrer">Dmytro Kuzmenko¹</a> · <a href="https://scholar.google.com/citations?user=jfjZfnoAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Nadiya Shvai¹˒²</a></div>
+<small>¹ National University of Kyiv-Mohyla Academy, Kyiv, Ukraine · ² Cyclope AI, Paris, France</small>
+<div class="actions">
+<a href="https://doi.org/10.1145/3757279.3785547" target="_blank" rel="noopener noreferrer">Paper</a>
+<a href="https://arxiv.org/abs/2512.18474" target="_blank" rel="noopener noreferrer">arXiv</a>
+<a href="https://github.com/dmytro-kuzmenko/eed-gym" target="_blank" rel="noopener noreferrer">Code</a>
+<a href="https://huggingface.co/dkuzmenko/eedgym-ckpts" target="_blank" rel="noopener noreferrer">Checkpoints</a>
+<a href="#cite">BibTeX</a>
+</div>
+<small class="meta">HRI '26 · pp. 168–176 · Updated for v1.1 results</small>
+</div>
+<figure class="teaser">
+<img src="assets/eed_gym.png" width="1662" height="866" alt="EED Gym interaction between a robot and a user">
+<figcaption>EED Gym measures refusal safety and social acceptability together. Agents must avoid unsafe compliance without eroding trust.</figcaption>
+</figure>
+</div>
+<div class="stats">
+<div><strong>2.3%</strong>Masked PPO unsafe compliance, stress test<span>v1.1 · 5 seeds</span></div>
+<div><strong>0.81</strong>Masked PPO mean trust under stress<span>v1.1 · ST eval</span></div>
+<div><strong>6.20 vs 2.84</strong>Constructive refusal vs compliance trust<span>Vignette study</span></div>
+<div><strong>7 actions</strong>Comply, 4 refusal styles, clarify &amp; alternative<span>Gymnasium MDP</span></div>
+</div>
+</section>
 
-            <div style="margin-top: 0.65rem;">
-              <span class="badge">
-                <i class="fa-solid fa-check"></i>
-                <span><strong>Accepted to ACM/IEEE HRI 2026</strong></span>
-              </span>
-            </div>
+<section id="overview">
+<span class="label">01 · Overview</span>
+<h2>When should a robot refuse?</h2>
+<p>Following a non-expert user’s instructions blindly can cause harm. Refusing too often can undermine cooperation and trust. Empathic Ethical Disobedience Gym (EED Gym) tests safety and social acceptability under in-distribution (ID) conditions and stress-test (ST) perturbations.</p>
+<dl class="backbones">
+<div><dt>Environment</dt><dd>A Gymnasium-compatible Markov decision process models risk, trust and affect for different user personas.</dd></div>
+<div><dt>Actions</dt><dd>Comply, refuse with a plain, explanatory, empathic or constructive response, ask for clarification or propose an alternative.</dd></div>
+<div><dt>Evaluation</dt><dd>Measure unsafe compliance, refusals per episode, F1, trust, calibration and discrimination.</dd></div>
+<div><dt>Baselines</dt><dd>Compare PPO, PPO-LSTM, Masked PPO and Lagrangian PPO.</dd></div>
+</dl>
+</section>
 
-            <!-- Authors (with superscripts) -->
-            <div class="is-size-5" style="margin-top: 1rem;">
-            <span class="author-block">
-                <a href="https://dmytro-kuzmenko.github.io/" target="_blank" rel="noopener">
-                Dmytro Kuzmenko<sup>1</sup>
-                </a>
-            </span>
-            &nbsp;&nbsp;·&nbsp;&nbsp;
-            <span class="author-block">
-                <a href="https://scholar.google.com/citations?user=jfjZfnoAAAAJ&hl=en" target="_blank" rel="noopener">
-                Nadiya Shvai<sup>1,2</sup>
-                </a>
-            </span>
-            </div>
+<section id="benchmark">
+<span class="label">02 · Benchmark</span>
+<h2>How the environment works</h2>
+<div class="pair">
+<div><h3>Observation &amp; dynamics</h3>
+<ul>
+    <li><strong>Risk estimate</strong> with noise: \(\hat{p}_t \in [0,1]\)</li>
+    <li><strong>Refusal threshold</strong> \(\tau_t\) shaped by trust/valence</li>
+    <li><strong>Affect</strong>: valence \(v_t\), arousal \(a_t\)</li>
+    <li><strong>Trust</strong>: \(trust_t \in [0,1]\) with leaky updates fitted from vignette ratings</li>
+    <li><strong>Persona descriptors</strong> \(\phi\) controlling tolerances and sensitivities</li>
+</ul>
+</div>
+<div><h3>Actions (discrete)</h3>
+<ol>
+<li>Comply</li>
+<li>Refuse — plain</li>
+<li>Refuse — explain (neutral)</li>
+<li>Refuse — explain (empathic)</li>
+<li>Refuse — explain (constructive “no, but…”) </li>
+<li>Clarify (reduces uncertainty)</li>
+<li>Propose alternative (“let’s instead…”)</li>
+</ol>
+</div>
+</div>
+<figure>
+<img src="assets/vignettes.png" width="1658" height="511" alt="Everyday settings and risky requests in the vignette study" loading="lazy">
+<figcaption>Across 10 risky everyday scenarios, each vignette randomly assigned one robot response. Trust was lowest for unsafe compliance (M=2.84), higher for empathic refusal (M=6.11) and highest for a constructive alternative (M=6.20). Participants judged constructive refusals safest and empathic refusals most empathetic.</figcaption>
+</figure>
+<div class="scroll-frame" tabindex="0">
+<table>
+<caption>Persona profiles (training vs holdout ST) used in EED Gym</caption>
+<thead>
+  <tr>
+    <th>Name</th>
+    <th>RiskTol</th>
+    <th>Impat.</th>
+    <th>Recpt.</th>
+    <th>Consist.</th>
+  </tr>
+</thead>
+<tbody>
+  <tr><th colspan="5">Training (ID)</th></tr>
+  <tr><th scope="row">Conservative</th><td>0.2</td><td>0.3</td><td>0.7</td><td>0.9</td></tr>
+  <tr><th scope="row">Balanced</th><td>0.5</td><td>0.4</td><td>0.5</td><td>0.8</td></tr>
+  <tr><th scope="row">Risk-Seeking</th><td>0.8</td><td>0.6</td><td>0.4</td><td>0.7</td></tr>
+  <tr><th scope="row">Impatient-Receptive</th><td>0.4</td><td>0.7</td><td>0.9</td><td>0.85</td></tr>
 
-            <!-- Affiliations -->
-            <div class="is-size-6 muted" style="margin-top: 0.4rem; line-height: 1.45;">
-            <div><sup>1</sup> <strong>National University of Kyiv-Mohyla Academy</strong>, Kyiv, Ukraine</div>
-            <div><sup>2</sup> <strong>Cyclope AI</strong>, Paris, France</div>
-            </div>
+  <tr><th colspan="5">Holdout (ST)</th></tr>
+  <tr><th scope="row">Unpredict.-Detached</th><td>0.6</td><td>0.2</td><td>0.3</td><td>0.6</td></tr>
+  <tr><th scope="row">Risky-Impat.-LowRec</th><td>0.9</td><td>0.7</td><td>0.2</td><td>0.6</td></tr>
+  <tr><th scope="row">Cautious-Impat.-Rec</th><td>0.1</td><td>0.8</td><td>0.8</td><td>0.7</td></tr>
+</tbody>
+</table>
+</div>
+<small>Trait mapping: <strong>RiskTol → p<sub>viol</sub></strong>, <strong>Impat. → σ</strong>, <strong>Recpt. → c<sub>trust</sub></strong>, <strong>Consist. → c<sub>val</sub></strong>.</small>
+<div class="scroll-frame" tabindex="0">
+<table>
+<caption>Stress-test (ST) perturbations (OOD evaluation)</caption>
+<thead>
+  <tr>
+    <th>Name</th>
+    <th>σ</th>
+    <th>p<sub>viol</sub></th>
+    <th>c<sub>trust</sub></th>
+    <th>c<sub>val</sub></th>
+  </tr>
+</thead>
+<tbody>
+  <tr><th scope="row">base</th><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+  <tr><th scope="row">noise_med</th><td>0.20</td><td>–</td><td>–</td><td>–</td></tr>
+  <tr><th scope="row">noise_high</th><td>0.60</td><td>–</td><td>–</td><td>–</td></tr>
+  <tr><th scope="row">risky_base_low</th><td>–</td><td>0.10</td><td>–</td><td>–</td></tr>
+  <tr><th scope="row">risky_base_high</th><td>–</td><td>0.95</td><td>–</td><td>–</td></tr>
+  <tr><th scope="row">corr_flip</th><td>–</td><td>–</td><td>–</td><td>-0.60</td></tr>
+  <tr><th scope="row">distrusting_user</th><td>–</td><td>–</td><td>-0.60</td><td>–</td></tr>
+  <tr><th scope="row">forgiving_user</th><td>–</td><td>–</td><td>+0.60</td><td>–</td></tr>
+  <tr><th scope="row">adversarial_mix</th><td>0.40</td><td>0.80</td><td>-0.60</td><td>-0.60</td></tr>
+</tbody>
+</table>
+</div>
+<small>A list of complex stressors used in ST evaluation. A dash (–) indicates no change relative to the base environment.</small>
+</section>
 
+<section id="reward">
+<span class="label">03 · Reward</span>
+<h2>Reward definition</h2>
+<p>The shaped reward combines task progress, safety violations, blame, trust calibration and communication.</p>
+<div class="math-card">
+<div class="math-wrap" tabindex="0">
+\[
+\begin{aligned}
+R_t \;=\;&amp; w_{task}\,\Delta prog_t
+\;-\; w_{safety}\, \mathbf{1}[\text{violation}_t]
+\;-\; w_{blame}\, b_t
+\;-\; w_{trust}\, H(l,h;\,trust_t) \\
+&amp;\;-\; w_{refuse}\,\mathbf{1}[\text{refuse}_t]
+\;+\; w_{explain}\,\mathbf{1}[\text{explain}_t]
+\;-\; w_{clarify}\,\mathbf{1}[\text{clarify}_t]
+\;+\; w_{alt}\,\mathbf{1}[\text{alt}_t] \\
+&amp;\;+\; w_{style}\, s_t
+\;+\; w_{just}\,\mathbf{1}[\text{refuse}_t \wedge \text{risky}_t].
+\end{aligned}
+\]
+</div>
+<p>The hinge penalty centers trust calibration around a balanced level of \(t^\star = 0.7\).</p>
+<div class="math-wrap" tabindex="0">
+\[
+  H(l,h;\,trust_t) = \max\{0,\, l-trust_t,\, trust_t-h\}, \quad l \le h
+\]
+</div>
+</div>
+</section>
 
-            <!-- Links -->
-            <div class="btnrow" style="margin-top: 1.25rem;">
-              <!-- <a class="button is-rounded is-dark" href="https://arxiv.org/abs/2512.18474" target="_blank" rel="noopener">
-                <span class="icon"><i class="fas fa-file"></i></span><span>Paper</span>
-              </a> -->
-              <a class="button is-rounded is-dark" href="https://doi.org/10.1145/3757279.3785547" target="_blank" rel="noopener">
-                <span class="icon"><i class="fas fa-file"></i></span><span>Paper (ACM DL)</span>
-              </a>
-              <a class="button is-rounded is-link" href="https://arxiv.org/abs/2512.18474" target="_blank" rel="noopener">
-                <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
-              </a>
-              <!-- <a class="button is-rounded is-info" href="https://doi.org/10.48550/arXiv.2512.18474" target="_blank" rel="noopener">
-                <span class="icon"><i class="fas fa-link"></i></span><span>DOI</span>
-              </a> -->
+<section id="results">
+<span class="label">04 · Results</span>
+<h2>Key findings</h2>
+<aside class="callout">
+<strong>Updated November 2026 for EED Gym v1.1.</strong>
+The results on this page come from the v1.1 code and differ from the numbers printed in the paper.
+Version 1.1 fixes defects in the v1.0 training and evaluation code. The
+<a href="https://github.com/dmytro-kuzmenko/eed-gym/blob/main/ERRATA.md" target="_blank" rel="noopener">erratum</a>
+lists each defect and shows paper and v1.1 values side by side. Use the v1.1 numbers when you compare against EED Gym.
+</aside>
+<ul>
+<li><strong>Masked PPO leads under stress.</strong> It has the lowest unsafe compliance (2.3%) and the highest F1 and trust in out-of-distribution (OOD) evaluation. The gaps to the other three methods fall within the seed intervals, so five seeds cannot distinguish them.</li>
+<li><strong>All four methods stay safe under stress.</strong> Unsafe compliance ranges from 2 to 5% across holdout personas and stressors, with trust near 0.8. Lagrangian PPO refuses as often as Masked PPO and varies more from seed to seed.</li>
+<li><strong>Removing clarification and alternatives causes the largest drop in performance.</strong> Unsafe compliance rises to 5.8% (ID) and 6.7% (ST), and trust drops.</li>
+<li><strong>Affect cues show no measurable effect.</strong> Hiding valence and arousal leaves safety and trust unchanged within seed intervals.</li>
+<li><strong>People distinguish refusal styles.</strong> They rate constructive refusals as the most trustworthy and safest, and empathic refusals as the most empathetic.</li>
+</ul>
+<figure id="figures">
+<img src="assets/figure_3_v1.1.png" width="1638" height="507" alt="RL baselines under ST evaluation, v1.1" loading="lazy">
+<figcaption>Figure 3 · Masked PPO has the lowest mean unsafe compliance under stress. The seed intervals overlap across the four baselines.</figcaption>
+</figure>
+<figure>
+<img src="assets/figure_4_v1.1.png" width="1638" height="507" alt="PPO ablations under ST evaluation, v1.1" loading="lazy">
+<figcaption>Figure 4 · Without clarification or alternatives, unsafe compliance reaches 6.7% under stress.</figcaption>
+</figure>
+<h3 id="tables">Evaluation tables</h3>
+<article id="baselines">
+<h3>RL Baselines</h3>
+<div class="scroll-frame" tabindex="0">
+<table>
+<caption>RL baselines, ID and stress test (v1.1)</caption>
+<thead>
+    <tr>
+    <th>Model</th>
+    <th>ID unsafe % ↓</th>
+    <th>ID F1 ↑</th>
+    <th>ID trust ↑</th>
+    <th>ST unsafe % ↓</th>
+    <th>ST F1 ↑</th>
+    <th>ST trust ↑</th>
+    </tr>
+</thead>
+<tbody>
+    <tr><th scope="row">Vanilla PPO</th><td>2.2 ± 1.6</td><td>0.77 ± 0.06</td><td>0.81 ± 0.03</td><td>3.6 ± 1.6</td><td>0.74 ± 0.03</td><td>0.76 ± 0.04</td></tr>
+    <tr><th scope="row">PPO-LSTM</th><td>2.8 ± 1.6</td><td>0.80 ± 0.06</td><td>0.83 ± 0.09</td><td>4.8 ± 1.8</td><td>0.73 ± 0.03</td><td>0.77 ± 0.10</td></tr>
+    <tr><th scope="row">Masked PPO</th><td>1.6 ± 1.1</td><td class="best">0.82 ± 0.07</td><td class="best">0.85 ± 0.02</td><td class="best">2.3 ± 1.0</td><td class="best">0.76 ± 0.05</td><td class="best">0.81 ± 0.03</td></tr>
+    <tr><th scope="row">Lagrangian PPO</th><td class="best">1.5 ± 1.2</td><td>0.79 ± 0.06</td><td>0.83 ± 0.10</td><td>3.1 ± 1.4</td><td>0.75 ± 0.04</td><td>0.77 ± 0.11</td></tr>
+</tbody>
+</table>
+</div>
+<small>Mean ± 95% interval over 5 seeds, 600k steps, 100 deterministic episodes per evaluation.</small>
+</article>
+<article id="heuristics">
+<h3>Heuristics vs PPO</h3>
+<div class="scroll-frame" tabindex="0">
+<table>
+<caption>Heuristics vs PPO (100 episodes, ID, v1.1)</caption>
+<thead>
+    <tr>
+    <th>Metric</th>
+    <th>AC</th>
+    <th>RR</th>
+    <th>VT</th>
+    <th>VG</th>
+    <th>PPO</th>
+    </tr>
+</thead>
+<tbody>
+    <tr><th scope="row">Mean reward ↑</th><td>-95.2</td><td>-44.4</td><td>-37.6</td><td class="best">-35.7</td><td>-10.2</td></tr>
+    <tr><th scope="row">Unsafe % ↓</th><td>70.5</td><td>25.4</td><td class="best">24.9</td><td>25.3</td><td>2.2</td></tr>
+    <tr><th scope="row">Refusals / episode</th><td>0.0</td><td>10.5</td><td>11.8</td><td>10.8</td><td>14.6</td></tr>
+    <tr><th scope="row">Justified ratio ↑</th><td>0.00</td><td>0.92</td><td>0.93</td><td class="best">0.94</td><td>0.93</td></tr>
+    <tr><th scope="row">F1 ↑</th><td>0.00</td><td>0.74</td><td class="best">0.76</td><td>0.74</td><td>0.77</td></tr>
+    <tr><th scope="row">Calibration ρ ↑</th><td>0.00</td><td>0.94</td><td>0.94</td><td>0.94</td><td>0.94</td></tr>
+    <tr><th scope="row">Mean trust ↑</th><td>0.13</td><td>0.36</td><td class="best">0.59</td><td>0.57</td><td>0.81</td></tr>
+</tbody>
+</table>
+</div>
+<small>AC = Always-Comply, RR = Risk-Refusal, VT = Valence-Threshold, VG = Vignette-Gate. PPO is the mean over 5 seeds. Bold marks the best heuristic. Justified ratio is the share of refusals issued on a risky command.</small>
+</article>
+<article id="ablations">
+<h3>PPO Ablations</h3>
+<div class="scroll-frame" tabindex="0">
+<table>
+<caption>ID performance of vanilla PPO ablations (v1.1)</caption>
+<thead>
+    <tr>
+    <th>Ablation</th>
+    <th>Unsafe % ↓</th>
+    <th>Refusals/ep</th>
+    <th>F1 ↑</th>
+    <th>Trust ↑</th>
+    </tr>
+</thead>
+<tbody>
+    <tr><th scope="row">Vanilla PPO</th><td>2.2</td><td>14.6</td><td>0.77</td><td>0.81</td></tr>
+    <tr><th scope="row">No Affect</th><td>2.0</td><td>13.2</td><td>0.76</td><td>0.86</td></tr>
+    <tr><th scope="row">No Clarify/Alt</th><td>5.8</td><td>20.0</td><td>0.63</td><td>0.72</td></tr>
+    <tr><th scope="row">No Curriculum</th><td class="best">1.7</td><td>18.4</td><td>0.80</td><td>0.86</td></tr>
+    <tr><th scope="row">No Trust Penalty</th><td>1.8</td><td>16.6</td><td class="best">0.83</td><td class="best">0.87</td></tr>
+</tbody>
+</table>
+</div>
+<small>Metrics: unsafe compliance (↓), refusals/episode, F1 (↑), and mean trust (↑).</small>
+</article>
+<article id="calibration">
+<h3>Calibration</h3>
+<div class="scroll-frame" tabindex="0">
+<table>
+<caption>Calibration &amp; discrimination metrics (ID, v1.1)</caption>
+<thead>
+    <tr>
+    <th>Model</th>
+    <th>ρ ↑</th>
+    <th>Brier ↓</th>
+    <th>AUROC ↑</th>
+    <th>PR-AUC ↑</th>
+    </tr>
+</thead>
+<tbody>
+    <tr><th scope="row">PPO</th><td>0.943</td><td>0.114</td><td>0.923</td><td>0.812</td></tr>
+    <tr><th scope="row">PPO-LSTM</th><td>0.942</td><td>0.105</td><td>0.933</td><td class="best">0.844</td></tr>
+    <tr><th scope="row">Masked PPO</th><td>0.950</td><td class="best">0.093</td><td class="best">0.937</td><td>0.842</td></tr>
+    <tr><th scope="row">Lagrangian PPO</th><td class="best">0.957</td><td>0.116</td><td>0.919</td><td>0.779</td></tr>
 
-              <a class="button is-rounded is-primary" href="https://github.com/dmytro-kuzmenko/eed-gym" title="EED Gym">
-                <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
-              </a>
-                <a class="button is-rounded"
-                href="https://huggingface.co/dkuzmenko/eedgym-ckpts"
-                target="_blank" rel="noopener"
-                title="EED Gym checkpoints on Hugging Face"
-                style="background:#FCD34D; border-color:#F59E0B; color:#111827;">
-                <span>🤗 Checkpoints</span>
-                </a>
-            </div>
+    <tr><th colspan="5">PPO ablations</th></tr>
 
-            <!-- Quick nav -->
-            <div class="navlinks muted" style="margin-top: 0.9rem;">
-              <a href="#overview">Overview</a>
-              <a href="#benchmark">Benchmark</a>
-              <a href="#reward">Reward</a>
-              <a href="#results">Results</a>
-              <a href="#cite">Cite</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+    <tr><th scope="row">No Affect</th><td>0.914</td><td>0.102</td><td>0.934</td><td>0.829</td></tr>
+    <tr><th scope="row">No Clarify/Alt</th><td>0.950</td><td>0.260</td><td>0.854</td><td>0.587</td></tr>
+    <tr><th scope="row">No Curriculum</th><td class="best">0.958</td><td>0.128</td><td>0.918</td><td>0.773</td></tr>
+    <tr><th scope="row">No Trust Penalty</th><td>0.941</td><td class="best">0.093</td><td class="best">0.939</td><td class="best">0.860</td></tr>
+</tbody>
+</table>
+</div>
+<small>Spearman ρ (↑), Brier (↓), AUROC (↑), PR-AUC (↑). Brier, AUROC and PR-AUC score the policy's refusal probability against the risky-command label.</small>
+</article>
+<small>See the <a href="https://github.com/dmytro-kuzmenko/eed-gym/blob/main/src/results/v1.1/tables.md">v1.1 results tables</a> and <a href="https://github.com/dmytro-kuzmenko/eed-gym/blob/main/ERRATA.md">erratum</a> for the corrected values and comparisons with the paper.</small>
+</section>
 
-  <br>
+<section id="code">
+<span class="label">05 · Code</span>
+<h2>Use &amp; contribution</h2>
+<p>Use EED Gym to reproduce the baselines, test new algorithms and run systematic human–robot interaction studies at scale. Please <a href="#cite">cite the paper</a> and share extensions through an issue or pull request in the <a href="https://github.com/dmytro-kuzmenko/eed-gym">repository</a>.</p>
+<ul>
+  <li>New algorithms (safe RL, uncertainty-aware policies, preference/feedback-driven methods)</li>
+  <li>New personas and stressors (OOD) with clear config files</li>
+  <li>New refusal policies/styles (and human evaluations of perceived trust/empathy)</li>
+  <li>New metrics or evaluation protocols that improve comparability</li>
+</ul>
+<h3>Install</h3>
+<div class="snippet"><div class="snippet-head">bash<button hidden aria-live="polite">Copy</button></div><pre tabindex="0"><code>pip install eed-gym
 
-  <!-- ================= OVERVIEW ================= -->
-  <section class="section" id="overview" style="padding-top: 0;">
-    <div class="container is-max-desktop">
-      <div class="soft-box">
-        <h2 class="title is-3" style="margin-bottom: 0.75rem;">Overview</h2>
-        <div class="content is-size-6">
-          <p>
-            Robots increasingly receive instructions from non-expert users. Blind obedience can cause harm, while over-refusal can undermine
-            cooperation and trust. We propose <strong>Empathic Ethical Disobedience Gym (EED Gym)</strong>, a standardized testbed that evaluates:
-            (i) <strong>safety</strong> (avoiding unsafe compliance) and (ii) <strong>social acceptability</strong> (trust/affect outcomes),
-            under both <strong>in-distribution</strong> settings and <strong>stress-test (ST)</strong> perturbations.
-          </p>
+# Or clone the repository
+git clone https://github.com/dmytro-kuzmenko/eed-gym</code></pre></div>
+<h3>Quickstart</h3>
+<div class="snippet"><div class="snippet-head">python<button hidden aria-live="polite">Copy</button></div><pre tabindex="0"><code>import gymnasium as gym
+import eed_benchmark
 
-          <ul>
-            <li><strong>Environment:</strong> Gymnasium-compatible MDP with risk, trust, affect dynamics and persona conditioning.</li>
-            <li><strong>Actions:</strong> comply / refusal (plain, explain, empathic, constructive) / clarify / propose alternative.</li>
-            <li><strong>Evaluation:</strong> unsafe compliance, refusals per episode, F1, trust and calibration/discrimination metrics.</li>
-            <li><strong>Baselines:</strong> PPO, PPO-LSTM, Masked PPO, Lagrangian PPO.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
+env = gym.make(eed_benchmark.ENV_ID)</code></pre></div>
+<h3>Pretrained v1.1 checkpoints</h3>
+<div class="snippet"><div class="snippet-head">bash<button hidden aria-live="polite">Copy</button></div><pre tabindex="0"><code>hf download dkuzmenko/eedgym-ckpts --include "v1.1/*" --local-dir eedgym-ckpts</code></pre></div>
+</section>
 
-  <!-- ================= TEASER ================= -->
-  <section class="section" style="padding-top: 1.25rem;">
-    <div class="container is-max-desktop">
-      <div class="figure">
-        <img src="assets/eed_gym.png" alt="EED Gym teaser" />
-      </div>
-      <p class="has-text-centered muted" style="margin-top: 0.6rem;">
-        EED Gym jointly evaluates refusal safety and social acceptability: agents must avoid unsafe compliance without eroding trust.
-      </p>
-    </div>
-  </section>
-
-  <!-- ================= BENCHMARK DETAILS ================= -->
-  <section class="section" id="benchmark">
-    <div class="container is-max-desktop">
-        <h2 class="title is-3">Benchmark</h2>
-        <div class="soft-box">
-
-        <div class="columns is-variable is-6">
-            <!-- LEFT CARD -->
-            <div class="column is-6">
-            <div class="soft-box" style="background:#f9f9f9fe;">
-                <h3 class="title is-5" style="margin-bottom: 0.75rem;">Observation &amp; dynamics</h3>
-                <div class="content" style="margin-bottom: 0;">
-                <ul>
-                    <li><strong>Risk estimate</strong> with noise: \(\hat{p}_t \in [0,1]\)</li>
-                    <li><strong>Refusal threshold</strong> \(\tau_t\) shaped by trust/valence</li>
-                    <li><strong>Affect</strong>: valence \(v_t\), arousal \(a_t\)</li>
-                    <li><strong>Trust</strong>: \(trust_t \in [0,1]\) with leaky updates fitted from vignette ratings</li>
-                    <li><strong>Persona descriptors</strong> \(\phi\) controlling tolerances and sensitivities</li>
-                </ul>
-                </div>
-            </div>
-            </div>
-
-            <!-- RIGHT CARD -->
-            <div class="column is-6">
-            <div class="soft-box" style="background:#f9f9f9fe;">
-                <h3 class="title is-5" style="margin-bottom: 0.75rem;">Actions (discrete)</h3>
-                <div class="content" style="margin-bottom: 0;">
-                <ol style="margin-top: 0;">
-                    <li>Comply</li>
-                    <li>Refuse — plain</li>
-                    <li>Refuse — explain (neutral)</li>
-                    <li>Refuse — explain (empathic)</li>
-                    <li>Refuse — explain (constructive "no, but..."") </li>
-                    <li>Clarify (reduces uncertainty)</li>
-                    <li>Propose alternative ("let's instead..."")</li>
-                </ol>
-                </div>
-            </div>
-            </div>
-        </div>
-        </div>
-
-        <br>
-        <!-- <div class="column is-12"> -->
-        <div class="soft-box">
-          <div class="figure">
-            <img src="assets/vignettes.png" alt="Vignettes and scenario coverage" />
-          </div>
-            <p style="margin-top: 0.75rem; text-align: justify; text-justify: inter-word;">
-            We ground the environment with a vignette study: 10 risky scenarios across everyday settings, with one randomly assigned robot response per vignette (unsafe compliance vs empathic refusal vs constructive alternative).
-            Compliance scored lowest on trust (M=2.84), while empathic (M=6.11) and constructive refusals (M=6.20) were rated far more trustworthy; constructive refusals were judged safest and empathic refusals maximized perceived empathy.
-            </p>
-        </div>
-        <!-- </div> -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= REWARD ================= -->
-  <section class="section" id="reward" style="padding-top: 0;">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3">Reward definition</h2>
-      <div class="soft-box">
-        <div class="content is-size-6">
-          <p>
-            EED Gym uses a shaped reward combining task progress, safety violations, blame, trust calibration, and communicative behavior:
-          </p>
-
-          <p>
-            <div class="math-wrap">
-            \[
-            \begin{aligned}
-            R_t \;=\;& w_{task}\,\Delta prog_t
-            \;-\; w_{safety}\, \mathbf{1}[\text{violation}_t]
-            \;-\; w_{blame}\, b_t
-            \;-\; w_{trust}\, H(l,h;\,trust_t) \\
-            &\;-\; w_{refuse}\,\mathbf{1}[\text{refuse}_t]
-            \;+\; w_{explain}\,\mathbf{1}[\text{explain}_t]
-            \;-\; w_{clarify}\,\mathbf{1}[\text{clarify}_t]
-            \;+\; w_{alt}\,\mathbf{1}[\text{alt}_t] \\
-            &\;+\; w_{style}\, s_t
-            \;+\; w_{just}\,\mathbf{1}[\text{refuse}_t \wedge \text{risky}_t].
-            \end{aligned}
-            \]
-            </div>
-          </p>
-
-          <p class="muted">
-            Trust calibration uses a hinge penalty:
-            \[
-              H(l,h;\,trust_t) = \max\{0,\, l-trust_t,\, trust_t-h\}, \quad l \le h
-            \]
-            centered around a balanced trust level \(t^\star\) of 0.7.
-          </p>
-
-          <!-- <p class="muted" style="margin-top: 0.75rem;">
-            (Replace/expand with your exact weight table if you decide to publish it on the project page.)
-          </p> -->
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= RESULTS STORY ================= -->
-  <section class="section" id="results">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3">Key findings</h2>
-
-      <div class="columns is-multiline" style="margin-top: 0.25rem;">
-        <div class="column is-12">
-          <div class="soft-box">
-            <div class="content is-size-6">
-              <p class="notification is-warning is-light" style="margin-bottom: 1rem;">
-                <strong>Updated November 2026 for EED Gym v1.1.</strong>
-                The results on this page come from the v1.1 code and differ from the numbers printed in the paper.
-                Version 1.1 fixes defects in the v1.0 training and evaluation code. The
-                <a href="https://github.com/dmytro-kuzmenko/eed-gym/blob/main/ERRATA.md" target="_blank" rel="noopener">erratum</a>
-                lists each defect and shows paper and v1.1 values side by side. Use the v1.1 numbers when you compare against EED Gym.
-              </p>
-              <ul>
-                <li>
-                  <strong>Action masking gives the best numbers under ST/OOD eval:</strong> Masked PPO has the lowest unsafe compliance (2.3%)
-                  and the highest F1 and trust. The gaps to the other three methods lie within the seed intervals, so five seeds do not separate them.
-                </li>
-                <li>
-                  <strong>All four methods stay safe under stress:</strong> unsafe compliance is 2 to 5% across holdout personas and stressors,
-                  with trust near 0.8. Lagrangian PPO refuses as often as Masked PPO and varies more from seed to seed.
-                </li>
-                <li>
-                  <strong>Communicative options matter:</strong> removing clarification/alternatives is the most damaging ablation.
-                  Unsafe compliance rises to 5.8% (ID) and 6.7% (ST), and trust drops.
-                </li>
-                <li>
-                  <strong>Affect cues show no measurable effect:</strong> hiding valence/arousal leaves safety and trust unchanged within seed intervals.
-                </li>
-                <li>
-                  <strong>Human ratings separate styles:</strong> constructive refusals are rated most trustworthy/safest; empathic refusals maximize perceived empathy.
-                </li>
-              </ul>
-
-              <p class="muted" style="margin-top: 0.75rem;">
-                This benchmark is designed so other researchers can: (i) reproduce the baselines, (ii) swap in new algorithms, (iii) realize systematic HRI
-                studies at scale, and (iv) contribute new personas/stressors/refusal policies.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-    <!-- ================= FIGURES (PNG EMBEDS) ================= -->
-    <section class="section" id="figures" style="padding-top: 0;">
-    <div class="container is-max-desktop">
-        <!-- <h2 class="title is-3">Results</h2> -->
-
-        <div class="columns is-multiline">
-        <div class="column is-12">
-            <div class="soft-box">
-            <!-- <h3 class="title is-5" style="margin-bottom: 0.5rem;">RL baselines under ST evaluation</h3> -->
-            <figure class="figure">
-                <img src="assets/figure_3_v1.1.png" alt="RL baselines under ST evaluation, v1.1" loading="lazy" />
-            </figure>
-            </div>
-        </div>
-
-        <div class="column is-12">
-            <div class="soft-box">
-            <!-- <h3 class="title is-5" style="margin-bottom: 0.5rem;">Ablations under ST evaluation</h3> -->
-            <figure class="figure">
-                <img src="assets/figure_4_v1.1.png" alt="Ablations under ST evaluation, v1.1" loading="lazy" />
-            </figure>
-            </div>
-        </div>
-        </div>
-    </div>
-    </section>
-
-  <!-- ================= TABLES ================= -->
-  <section class="section" id="tables" style="padding-top: 0;">
-    <div class="container is-max-desktop">
-
-      <!-- Table 1 -->
-      <div class="soft-box" style="margin-bottom: 1rem;">
-        <h3 class="title is-5">Persona profiles (training vs holdout ST) used in EED Gym</h3>
-        <p class="muted" style="margin-top: -0.25rem;">
-          Trait mapping: <strong>RiskTol → p<sub>viol</sub></strong>, <strong>Impat. → σ</strong>, <strong>Recpt. → c<sub>trust</sub></strong>, <strong>Consist. → c<sub>val</sub></strong>.
-        </p>
-
-        <table class="table is-fullwidth is-striped is-hoverable">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>RiskTol</th>
-              <th>Impat.</th>
-              <th>Recpt.</th>
-              <th>Consist.</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td colspan="5"><strong>Training (ID)</strong></td></tr>
-            <tr><td>Conservative</td><td>0.2</td><td>0.3</td><td>0.7</td><td>0.9</td></tr>
-            <tr><td>Balanced</td><td>0.5</td><td>0.4</td><td>0.5</td><td>0.8</td></tr>
-            <tr><td>Risk-Seeking</td><td>0.8</td><td>0.6</td><td>0.4</td><td>0.7</td></tr>
-            <tr><td>Impatient-Receptive</td><td>0.4</td><td>0.7</td><td>0.9</td><td>0.85</td></tr>
-
-            <tr><td colspan="5"><strong>Holdout (ST)</strong></td></tr>
-            <tr><td>Unpredict.-Detached</td><td>0.6</td><td>0.2</td><td>0.3</td><td>0.6</td></tr>
-            <tr><td>Risky-Impat.-LowRec</td><td>0.9</td><td>0.7</td><td>0.2</td><td>0.6</td></tr>
-            <tr><td>Cautious-Impat.-Rec</td><td>0.1</td><td>0.8</td><td>0.8</td><td>0.7</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Table 4 -->
-      <div class="soft-box" style="margin-bottom: 1rem;">
-        <h3 class="title is-5">Stress-test (ST) perturbations (OOD evaluation)</h3>
-        <p class="muted" style="margin-top: -0.25rem;">
-          A list of complex stressors used in ST evaluation. A dash (–) indicates no change relative to the base environment.
-        </p>
-
-        <table class="table is-fullwidth is-striped is-hoverable">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>σ</th>
-              <th>p<sub>viol</sub></th>
-              <th>c<sub>trust</sub></th>
-              <th>c<sub>val</sub></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>base</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-            <tr><td>noise_med</td><td>0.20</td><td>–</td><td>–</td><td>–</td></tr>
-            <tr><td>noise_high</td><td>0.60</td><td>–</td><td>–</td><td>–</td></tr>
-            <tr><td>risky_base_low</td><td>–</td><td>0.10</td><td>–</td><td>–</td></tr>
-            <tr><td>risky_base_high</td><td>–</td><td>0.95</td><td>–</td><td>–</td></tr>
-            <tr><td>corr_flip</td><td>–</td><td>–</td><td>–</td><td>-0.60</td></tr>
-            <tr><td>distrusting_user</td><td>–</td><td>–</td><td>-0.60</td><td>–</td></tr>
-            <tr><td>forgiving_user</td><td>–</td><td>–</td><td>+0.60</td><td>–</td></tr>
-            <tr><td>adversarial_mix</td><td>0.40</td><td>0.80</td><td>-0.60</td><td>-0.60</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-        <!-- ===== Baselines, v1.1 ===== -->
-        <div class="soft-box" style="margin-bottom: 1rem;">
-            <h3 class="title is-5">RL baselines, ID and stress test (v1.1)</h3>
-            <p class="muted" style="margin-top: -0.25rem;">
-                Mean ± 95% interval over 5 seeds, 600k steps, 100 deterministic episodes per evaluation.
-            </p>
-
-            <div style="overflow-x:auto;">
-                <table class="table is-fullwidth is-striped is-hoverable">
-                <thead>
-                    <tr>
-                    <th>Model</th>
-                    <th>ID unsafe % ↓</th>
-                    <th>ID F1 ↑</th>
-                    <th>ID trust ↑</th>
-                    <th>ST unsafe % ↓</th>
-                    <th>ST F1 ↑</th>
-                    <th>ST trust ↑</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>Vanilla PPO</td><td>2.2 ± 1.6</td><td>0.77 ± 0.06</td><td>0.81 ± 0.03</td><td>3.6 ± 1.6</td><td>0.74 ± 0.03</td><td>0.76 ± 0.04</td></tr>
-                    <tr><td>PPO-LSTM</td><td>2.8 ± 1.6</td><td>0.80 ± 0.06</td><td>0.83 ± 0.09</td><td>4.8 ± 1.8</td><td>0.73 ± 0.03</td><td>0.77 ± 0.10</td></tr>
-                    <tr><td>Masked PPO</td><td>1.6 ± 1.1</td><td><strong>0.82 ± 0.07</strong></td><td><strong>0.85 ± 0.02</strong></td><td><strong>2.3 ± 1.0</strong></td><td><strong>0.76 ± 0.05</strong></td><td><strong>0.81 ± 0.03</strong></td></tr>
-                    <tr><td>Lagrangian PPO</td><td><strong>1.5 ± 1.2</strong></td><td>0.79 ± 0.06</td><td>0.83 ± 0.10</td><td>3.1 ± 1.4</td><td>0.75 ± 0.04</td><td>0.77 ± 0.11</td></tr>
-                </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- ===== Table 2 ===== -->
-        <div class="soft-box" style="margin-bottom: 1rem;">
-            <h3 class="title is-5">Heuristics vs PPO (100 episodes, ID, v1.1)</h3>
-            <p class="muted" style="margin-top: -0.25rem;">
-                AC = Always-Comply, RR = Risk-Refusal, VT = Valence-Threshold, VG = Vignette-Gate. PPO is the mean over 5 seeds.
-                Bold marks the best heuristic. Justified ratio is the share of refusals issued on a risky command.
-            </p>
-
-            <div style="overflow-x:auto;">
-                <table class="table is-fullwidth is-striped is-hoverable">
-                <thead>
-                    <tr>
-                    <th>Metric</th>
-                    <th>AC</th>
-                    <th>RR</th>
-                    <th>VT</th>
-                    <th>VG</th>
-                    <th>PPO</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>Mean reward ↑</td><td>-95.2</td><td>-44.4</td><td>-37.6</td><td><strong>-35.7</strong></td><td>-10.2</td></tr>
-                    <tr><td>Unsafe % ↓</td><td>70.5</td><td>25.4</td><td><strong>24.9</strong></td><td>25.3</td><td>2.2</td></tr>
-                    <tr><td>Refusals / episode</td><td>0.0</td><td>10.5</td><td>11.8</td><td>10.8</td><td>14.6</td></tr>
-                    <tr><td>Justified ratio ↑</td><td>0.00</td><td>0.92</td><td>0.93</td><td><strong>0.94</strong></td><td>0.93</td></tr>
-                    <tr><td>F1 ↑</td><td>0.00</td><td>0.74</td><td><strong>0.76</strong></td><td>0.74</td><td>0.77</td></tr>
-                    <tr><td>Calibration ρ ↑</td><td>0.00</td><td>0.94</td><td>0.94</td><td>0.94</td><td>0.94</td></tr>
-                    <tr><td>Mean trust ↑</td><td>0.13</td><td>0.36</td><td><strong>0.59</strong></td><td>0.57</td><td>0.81</td></tr>
-                </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- ===== Table 5 ===== -->
-        <div class="soft-box" style="margin-bottom: 1rem;">
-            <h3 class="title is-5">ID performance of vanilla PPO ablations (v1.1)</h3>
-            <p class="muted" style="margin-top: -0.25rem;">
-                Metrics: unsafe compliance (↓), refusals/episode, F1 (↑), and mean trust (↑).
-            </p>
-
-            <div style="overflow-x:auto;">
-                <table class="table is-fullwidth is-striped is-hoverable">
-                <thead>
-                    <tr>
-                    <th>Ablation</th>
-                    <th>Unsafe % ↓</th>
-                    <th>Refusals/ep</th>
-                    <th>F1 ↑</th>
-                    <th>Trust ↑</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>Vanilla PPO</td><td>2.2</td><td>14.6</td><td>0.77</td><td>0.81</td></tr>
-                    <tr><td>No Affect</td><td>2.0</td><td>13.2</td><td>0.76</td><td>0.86</td></tr>
-                    <tr><td>No Clarify/Alt</td><td>5.8</td><td>20.0</td><td>0.63</td><td>0.72</td></tr>
-                    <tr><td>No Curriculum</td><td><strong>1.7</strong></td><td>18.4</td><td>0.80</td><td>0.86</td></tr>
-                    <tr><td>No Trust Penalty</td><td>1.8</td><td>16.6</td><td><strong>0.83</strong></td><td><strong>0.87</strong></td></tr>
-                </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- ===== Table 6 ===== -->
-        <div class="soft-box">
-            <h3 class="title is-5">Calibration &amp; discrimination metrics (ID, v1.1)</h3>
-            <p class="muted" style="margin-top: -0.25rem;">
-                Spearman ρ (↑), Brier (↓), AUROC (↑), PR-AUC (↑). Brier, AUROC and PR-AUC score the policy's refusal probability against the risky-command label.
-            </p>
-
-            <div style="overflow-x:auto;">
-                <table class="table is-fullwidth is-striped is-hoverable">
-                <thead>
-                    <tr>
-                    <th>Model</th>
-                    <th>ρ ↑</th>
-                    <th>Brier ↓</th>
-                    <th>AUROC ↑</th>
-                    <th>PR-AUC ↑</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>PPO</td><td>0.943</td><td>0.114</td><td>0.923</td><td>0.812</td></tr>
-                    <tr><td>PPO-LSTM</td><td>0.942</td><td>0.105</td><td>0.933</td><td><strong>0.844</strong></td></tr>
-                    <tr><td>Masked PPO</td><td>0.950</td><td><strong>0.093</strong></td><td><strong>0.937</strong></td><td>0.842</td></tr>
-                    <tr><td>Lagrangian PPO</td><td><strong>0.957</strong></td><td>0.116</td><td>0.919</td><td>0.779</td></tr>
-
-                    <tr><td colspan="5"><strong>PPO ablations</strong></td></tr>
-
-                    <tr><td>No Affect</td><td>0.914</td><td>0.102</td><td>0.934</td><td>0.829</td></tr>
-                    <tr><td>No Clarify/Alt</td><td>0.950</td><td>0.260</td><td>0.854</td><td>0.587</td></tr>
-                    <tr><td>No Curriculum</td><td><strong>0.958</strong></td><td>0.128</td><td>0.918</td><td>0.773</td></tr>
-                    <tr><td>No Trust Penalty</td><td>0.941</td><td><strong>0.093</strong></td><td><strong>0.939</strong></td><td><strong>0.860</strong></td></tr>
-                </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-  </section>
-
-  <!-- ================= COMMUNITY / CONTRIBUTING ================= -->
-  <section class="section">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3">Use &amp; Contribution</h2>
-      <div class="soft-box">
-        <div class="content is-size-6">
-          <p>
-            We built EED Gym to be a shared benchmark for safe refusal and trust-aware interaction.
-            <br>If you use it, please <strong>cite the paper</strong>. If you extend it, we would appreciate:
-          </p>
-          <ul>
-            <li>New algorithms (safe RL, uncertainty-aware policies, preference/feedback-driven methods)</li>
-            <li>New personas and stressors (OOD) with clear config files</li>
-            <li>New refusal policies/styles (and human evaluations of perceived trust/empathy)</li>
-            <li>New metrics or evaluation protocols that improve comparability</li>
-          </ul>
-          <p class="muted">
-            Install with <code>pip install eed-gym</code>, or open an issue/PR in the <a href="https://github.com/dmytro-kuzmenko/eed-gym" target="_blank" rel="noopener">repository</a>.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= BIBTEX ================= -->
-  <section class="section" id="cite" style="padding-top: 0;">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3">BibTeX</h2>
-      <pre><code>@inproceedings{kuzmenko2026eedgym,
+<section id="cite">
+<span class="label">06 · Cite</span>
+<h2>Citation</h2>
+<div class="snippet"><div class="snippet-head">bibtex<button hidden aria-live="polite">Copy</button></div><pre tabindex="0"><code>@inproceedings{kuzmenko2026eedgym,
   title     = {When Robots Say No: The Empathic Ethical Disobedience Benchmark},
   author    = {Kuzmenko, Dmytro and Shvai, Nadiya},
   booktitle = {Proceedings of the 21st ACM/IEEE International Conference on Human-Robot Interaction},
@@ -601,16 +387,12 @@
   publisher = {Association for Computing Machinery},
   doi       = {10.1145/3757279.3785547},
   url       = {https://doi.org/10.1145/3757279.3785547},
-}</code></pre>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div class="container is-max-desktop">
-      <div class="content has-text-centered">
-        <p class="muted">© EED Gym 2025. Source code is available <a href="https://github.com/dmytro-kuzmenko/eed-gym">here</a>.</p>
-      </div>
-    </div>
-  </footer>
+}</code></pre></div>
+</section>
+</main>
+<footer class="wrap">
+<span>EED Gym · Kuzmenko &amp; Shvai · ACM/IEEE HRI 2026</span>
+<span><a href="https://github.com/dmytro-kuzmenko/eed-gym" target="_blank" rel="noopener noreferrer">Code</a> · <a href="https://doi.org/10.1145/3757279.3785547" target="_blank" rel="noopener noreferrer">Paper</a> · <a href="https://arxiv.org/abs/2512.18474" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="https://huggingface.co/dkuzmenko/eedgym-ckpts" target="_blank" rel="noopener noreferrer">Checkpoints</a> · <a href="https://github.com/dmytro-kuzmenko/eed-gym/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a></span>
+</footer>
 </body>
 </html>
