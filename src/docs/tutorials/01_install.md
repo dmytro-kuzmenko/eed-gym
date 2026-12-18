@@ -1,8 +1,8 @@
 # 01 — Install
 
 ```bash
-git clone https://github.com/dmytro-kuzmenko/eed_gym
-cd eed_gym
+git clone https://github.com/dmytro-kuzmenko/eed-gym
+cd eed-gym
 uv venv .venv && source .venv/bin/activate
 uv pip install -e .          # or: pip install -e .
 ```

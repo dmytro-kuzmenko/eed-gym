@@ -7,7 +7,7 @@ authors:
   - family-names: Shvai
     given-names: Nadiya
 version: "1.1.0"
-repository-code: https://github.com/dmytro-kuzmenko/eed_gym
+repository-code: https://github.com/dmytro-kuzmenko/eed-gym
 abstract: >
   Robots must balance compliance with safety and social expectations as blind obedience can cause harm, while over-refusal erodes trust. 
   Existing safe reinforcement learning (RL) benchmarks emphasize physical hazards, while human-robot interaction trust studies are small-scale and hard to reproduce. 

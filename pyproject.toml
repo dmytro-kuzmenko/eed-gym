@@ -22,8 +22,9 @@ docs = ["mkdocs>=1.6.1", "mkdocs-material>=9.6.18", "mkdocstrings[python]>=0.30.
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [project.urls]
+Homepage = "https://dmytro-kuzmenko.github.io/eed-gym/"
 Paper = "https://doi.org/10.1145/3757279.3785547"
-Repository = "https://github.com/dmytro-kuzmenko/eed_gym"
+Repository = "https://github.com/dmytro-kuzmenko/eed-gym"
 
 [build-system]
 requires = ["setuptools>=63", "wheel"]
